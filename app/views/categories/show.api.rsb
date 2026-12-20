@@ -1,0 +1,12 @@
+api.category do
+  api.id @category.id
+  api.project(:id => @category.project_id, :name => @category.project.name) unless @category.project.nil?
+  api.title @category.title
+  api.description @category.description
+  api.parent_id @category.parent_id
+  api.lft @category.lft
+  api.rgt @category.rgt
+  api.articles_count @category.articles.count
+  api.created_on @category.created_at
+  api.updated_on @category.updated_at
+end

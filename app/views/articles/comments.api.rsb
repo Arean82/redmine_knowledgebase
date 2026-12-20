@@ -1,0 +1,11 @@
+api.array :comments, api_meta(:total_count => @comments.size) do
+  @comments.each do |comment|
+    api.comment do
+      api.id comment.id
+      api.author(:id => comment.author_id, :name => comment.author.name) unless comment.author.nil?
+      api.comments comment.comments
+      api.created_on comment.created_on
+      api.updated_on comment.updated_on
+    end
+  end
+end

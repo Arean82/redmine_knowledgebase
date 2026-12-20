@@ -1,0 +1,11 @@
+api.version do
+  api.article_id @article.id
+  api.number @articleversion.version
+  api.title @articleversion.title
+  api.summary @articleversion.summary
+  api.content @articleversion.content
+  api.version_comments @articleversion.version_comments
+  api.author(:id => @articleversion.author_id, :name => @articleversion.author.name) unless @articleversion.author_id.nil? || @articleversion.author.nil?
+  api.created_on @articleversion.created_at
+  api.updated_on @articleversion.updated_at
+end

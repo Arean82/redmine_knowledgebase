@@ -1,0 +1,25 @@
+api.array :articles, api_meta(:total_count => @article_count, :offset => @offset, :limit => @limit) do
+  @articles.each do |article|
+    api.article do
+      api.id article.id
+      api.project(:id => article.project_id, :name => article.project.name) unless article.project.nil?
+      api.category(:id => article.category_id, :title => article.category.title) unless article.category.nil?
+      api.author(:id => article.author_id, :name => article.author.name) unless article.author.nil?
+      api.updater(:id => article.updater_id, :name => article.updater.name) unless article.updater.nil?
+      api.title article.title
+      api.summary article.summary
+      api.is_pinned article.is_pinned
+      api.version article.version
+      api.comments_count article.comments_count
+      api.rating article.rating_average.to_f
+      api.rating_count article.rated_count
+      api.array :tags do
+        article.tag_list.each do |tag|
+          api.tag tag
+        end
+      end
+      api.created_on article.created_at
+      api.updated_on article.updated_at
+    end
+  end
+end

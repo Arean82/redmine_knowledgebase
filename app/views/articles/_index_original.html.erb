@@ -18,7 +18,7 @@
             <ul>
               <% @articles_pinned.each do |art| %>
                 <li>
-                  <%= link_to art.title, project_article_path(@project, art) %>
+                  <%= link_to art.title, article_path(@project, art) %>
                   <span class="info" style="font-size:11px; color:#666;">(<%= art.category&.title %>)</span>
                 </li>
               <% end %>

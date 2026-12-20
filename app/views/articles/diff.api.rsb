@@ -1,0 +1,18 @@
+api.diff do
+  api.article_id @article.id
+  api.from do
+    api.number @diff.content_from.version
+    api.content @diff.content_from.content
+    api.version_comments @diff.content_from.version_comments
+    api.author(:id => @diff.content_from.author_id, :name => @diff.content_from.author.name) unless @diff.content_from.author_id.nil? || @diff.content_from.author.nil?
+    api.updated_on @diff.content_from.updated_at
+  end
+  api.to do
+    api.number @diff.content_to.version
+    api.content @diff.content_to.content
+    api.version_comments @diff.content_to.version_comments
+    api.author(:id => @diff.content_to.author_id, :name => @diff.content_to.author.name) unless @diff.content_to.author_id.nil? || @diff.content_to.author.nil?
+    api.updated_on @diff.content_to.updated_at
+  end
+  api.html @diff.to_html
+end

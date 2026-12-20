@@ -20,13 +20,8 @@ class CategoriesController < ApplicationController
 
     respond_to do |format|
       format.html { render :template => 'categories/index', :layout => !request.xhr? }
-      format.api
-      format.json do
-        render json: {
-          categories: @project.categories.map do |c|
-            { id: c.id, title: c.title, description: c.description, parent_id: c.parent_id }
-          end
-        }
+      format.api do
+        @categories = @project.categories.order(:lft)
       end
     end
 
@@ -43,17 +38,6 @@ class CategoriesController < ApplicationController
     respond_to do |format|
       format.html { render :template => 'categories/show', :layout => !request.xhr? }
       format.api
-      format.json do
-        render json: {
-          category: {
-            id: @category.id,
-            title: @category.title,
-            description: @category.description,
-            parent_id: @category.parent_id,
-            articles_count: @category.articles.count
-          }
-        }
-      end
       format.atom { render_feed(@articles, :title => "#{l(:knowledgebase_title)}: #{l(:label_category)}: #{@category.title}") }
     end
 
@@ -66,28 +50,31 @@ class CategoriesController < ApplicationController
   end
 
   def create
+    attrs = sanitized_category_attributes
+    parent_id = category_parent_id_param
+    parent = nil
+    if !root_category_param? && parent_id.present?
+      parent = @project.categories.find(parent_id)
+    end
+
     @category = KbCategory.new
-    @category.safe_attributes = params[:category]
-    @category.project_id=@project.id
+    @category.safe_attributes = attrs
+    @category.project_id = @project.id
     if @category.save
-      # Test if the new category is a root category, and if more categories exist.
-      # We check for a value > 1 because if this is the first entry, the category
-      # count would be 1 (since the create operation already succeeded)
-      if !params[:root_category] and @project.categories.count > 1
-        @category.move_to_child_of(KbCategory.find(params[:parent_id]))
-      end
+      @category.move_to_child_of(parent) if parent
 
       flash[:notice] = l(:label_category_created, :title => @category.title)
       respond_to do |format|
         format.html { redirect_to({ :action => 'show', :id => @category.id, :project_id => @project }) }
-        format.api  { render_api_ok }
-        format.json { render json: { category: { id: @category.id, title: @category.title, parent_id: @category.parent_id } }, status: :created }
+        format.api do
+          render :action => 'show', :status => :created,
+                 :location => category_url(@project, @category, :format => params[:format])
+        end
       end
     else
       respond_to do |format|
         format.html { render(:action => 'new') }
         format.api  { render_validation_errors(@category) }
-        format.json { render json: { errors: @category.errors.full_messages }, status: :unprocessable_entity }
       end
     end
   end
@@ -105,43 +92,53 @@ class CategoriesController < ApplicationController
 
     if @subcategories.size != 0
       @articles = @category.articles.all
-      flash[:error] = l(:label_category_has_subcategory_cannot_delete)
-      render(:action => 'show')
+      respond_to do |format|
+        format.html do
+          flash[:error] = l(:label_category_has_subcategory_cannot_delete)
+          render(:action => 'show')
+        end
+        format.api { render_api_errors(l(:label_category_has_subcategory_cannot_delete)) }
+      end
     elsif @category.articles.size != 0
       @articles = @category.articles.all
-      flash[:error] = l(:label_category_not_empty_cannot_delete)
-      render(:action => 'show')
+      respond_to do |format|
+        format.html do
+          flash[:error] = l(:label_category_not_empty_cannot_delete)
+          render(:action => 'show')
+        end
+        format.api { render_api_errors(l(:label_category_not_empty_cannot_delete)) }
+      end
     else
       @category.destroy
       flash[:notice] = l(:label_category_deleted)
       respond_to do |format|
         format.html { redirect_to({ :controller => :articles, :action => 'index', :project_id => @project}) }
         format.api  { render_api_ok }
-        format.json { head :no_content }
       end
     end
   end
 
   def update
-    if params[:root_category] == "yes"
-      @category.parent_id = nil
-    else
-      @category.move_to_child_of(KbCategory.find(params[:parent_id]))
+    attrs = sanitized_category_attributes
+    parent_id = category_parent_id_param
+    @category.safe_attributes = attrs
+
+    if root_category_param?
+      @category.move_to_root
+    elsif parent_id.present?
+      @category.move_to_child_of(@project.categories.find(parent_id))
     end
 
-    @category.safe_attributes = params[:category]
     if @category.save
       flash[:notice] = l(:label_category_updated)
       respond_to do |format|
         format.html { redirect_to({ :action => 'show', :id => @category.id, :project_id => @project }) }
         format.api  { render_api_ok }
-        format.json { head :no_content }
       end
     else
       respond_to do |format|
         format.html { render :action => 'edit' }
         format.api  { render_validation_errors(@category) }
-        format.json { render json: { errors: @category.errors.full_messages }, status: :unprocessable_entity }
       end
     end
   end
@@ -149,6 +146,34 @@ class CategoriesController < ApplicationController
 #######
 private
 #######
+
+  def sanitized_category_attributes
+    raw = params[:category]
+    return {} if raw.blank?
+    raw = raw.to_unsafe_h if raw.respond_to?(:to_unsafe_h)
+    return {} unless raw.is_a?(Hash)
+
+    attrs = {}
+    raw.each { |key, value| attrs[key.to_s] = value }
+    attrs.delete('project_id')
+    attrs.delete('parent_id')
+    attrs
+  end
+
+  def category_parent_id_param
+    return params[:parent_id] if params[:parent_id].present?
+
+    raw = params[:category]
+    raw = raw.to_unsafe_h if raw.respond_to?(:to_unsafe_h)
+    return nil unless raw.is_a?(Hash)
+
+    value = raw['parent_id'] || raw[:parent_id]
+    value.presence
+  end
+
+  def root_category_param?
+    %w[yes 1 true].include?(params[:root_category].to_s.downcase)
+  end
 
   def get_category
     if params[:id] != nil

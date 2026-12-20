@@ -20,7 +20,7 @@
         <tbody>
           <% @projects.each do |prj| %>
             <tr class="<%= cycle('odd', 'even') %>">
-              <td><strong><%= link_to prj.name, project_articles_path(prj) %></strong></td>
+              <td><strong><%= link_to prj.name, articles_path(prj) %></strong></td>
               <td><%= prj.categories.count rescue 0 %></td>
               <td><%= prj.articles.count rescue 0 %></td>
             </tr>
@@ -37,7 +37,7 @@
         <ul class="recent-articles-list">
           <% @recent_articles.each do |art| %>
             <li style="margin-bottom: 8px;">
-              <%= link_to art.title, project_article_path(art.project, art) %>
+              <%= link_to art.title, article_path(art.project, art) %>
               <span class="info" style="font-size:11px; color:#666;">(<%= art.project.name %> - <%= format_date(art.created_at) %>)</span>
             </li>
           <% end %>

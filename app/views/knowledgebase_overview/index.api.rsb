@@ -1,0 +1,23 @@
+api.overview do
+  api.total_articles @total_articles
+  api.total_categories @total_categories
+  api.array :projects do
+    @projects.each do |project|
+      api.project do
+        api.id project.id
+        api.identifier project.identifier
+        api.name project.name
+      end
+    end
+  end
+  api.array :recent_articles do
+    @recent_articles.each do |article|
+      api.article do
+        api.id article.id
+        api.title article.title
+        api.project(:id => article.project_id, :name => article.project.name) unless article.project.nil?
+        api.created_on article.created_at
+      end
+    end
+  end
+end

@@ -2,7 +2,7 @@ RedmineApp::Application.routes.draw do
 	get 'knowledgebase', to: 'knowledgebase_overview#index', as: 'knowledgebase_overview'
 
 	scope "/projects/:project_id/knowledgebase" do
-		resources :categories, :via => [:get, :post]
+		resources :categories
 		get 'articles/:id/diff/:version/vs/:version_from', :controller => 'articles', :action => 'diff'
 		get 'articles/:id/diff/:version', :controller => 'articles', :action => 'diff'
 		resources :articles do
@@ -21,7 +21,10 @@ RedmineApp::Application.routes.draw do
 				post "rate"
 				get  "diff"
 				get  "version"
-				get  "revert"
+				match "revert", :via => [:get, :post]
+				get    "comments",             :action => 'comments'
+				post   "comments",             :action => 'add_comment'
+				delete "comments/:comment_id", :action => 'destroy_comment'
 			end
 		end
 	end

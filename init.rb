@@ -26,32 +26,32 @@ Redmine::Plugin.register :redmine_knowledgebase do
 
   project_module :knowledgebase do
     permission :view_kb_articles, {
-      :articles      => [:index, :show, :tagged, :authored],
+      :articles      => [:index, :show, :tagged, :authored, :comments],
       :categories    => [:index, :show]
     }
     permission :comment_and_rate_articles, {
-      :articles      => [:index, :show, :tagged, :rate, :comment, :add_comment],
+      :articles      => [:index, :show, :tagged, :rate, :comment, :add_comment, :comments],
       :categories    => [:index, :show]
     }
     permission :create_articles, {
-      :articles      => [:index, :show, :tagged, :new, :create, :add_attachment, :preview],
+      :articles      => [:index, :show, :tagged, :new, :create, :add_attachment, :preview, :comments],
       :categories    => [:index, :show]
     }
     permission :edit_articles, {
-      :articles      => [:index, :show, :tagged, :edit, :update, :add_attachment, :preview],
+      :articles      => [:index, :show, :tagged, :edit, :update, :add_attachment, :preview, :comments],
       :categories    => [:index, :show]
     }
     permission :manage_articles, {
       :articles      => [:index, :show, :new, :create, :edit, :update, :destroy, :add_attachment,
-                         :preview, :comment, :add_comment, :destroy_comment, :tagged],
+                         :preview, :comment, :add_comment, :destroy_comment, :tagged, :comments],
       :categories    => [:index, :show]
     }
     permission :manage_own_articles, {
-      :articles      => [:index, :show, :edit, :update, :destroy, :add_attachment, :preview, :tagged],
+      :articles      => [:index, :show, :edit, :update, :destroy, :add_attachment, :preview, :tagged, :comments],
       :categories    => [:index, :show]
     }
     permission :manage_articles_comments, {
-      :articles      => [:index, :show, :comment, :add_comment, :destroy_comment],
+      :articles      => [:index, :show, :comment, :add_comment, :destroy_comment, :comments],
       :categories    => [:index, :show]
     }
     permission :create_article_categories, {

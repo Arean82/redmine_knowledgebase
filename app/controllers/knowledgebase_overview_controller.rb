@@ -9,10 +9,10 @@ class KnowledgebaseOverviewController < ApplicationController
       return false
     end
 
-    # If only 1 project has knowledgebase, directly open it. A JSON client
-    # always receives the overview, because a redirect would hide the summary.
-    if accessible_projects.count == 1 && !request.format.json?
-      redirect_to project_articles_path(accessible_projects.first)
+    # If only 1 project has knowledgebase, directly open it. API clients
+    # always receive the overview, because a redirect would hide the summary.
+    if accessible_projects.count == 1 && !api_request?
+      redirect_to articles_path(accessible_projects.first)
       return
     end
 
@@ -25,16 +25,7 @@ class KnowledgebaseOverviewController < ApplicationController
 
     respond_to do |format|
       format.html
-      format.json do
-        render json: {
-          total_articles: @total_articles,
-          total_categories: @total_categories,
-          projects: @projects.map { |project| { id: project.id, identifier: project.identifier, name: project.name } },
-          recent_articles: @recent_articles.map do |article|
-            { id: article.id, title: article.title, project_id: article.project_id, created_at: article.created_at }
-          end
-        }
-      end
+      format.api
     end
   end
 end

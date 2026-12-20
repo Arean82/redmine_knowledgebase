@@ -1,0 +1,52 @@
+api.article do
+  api.id @article.id
+  api.project(:id => @article.project_id, :name => @article.project.name) unless @article.project.nil?
+  api.category(:id => @article.category_id, :title => @article.category.title) unless @article.category.nil?
+  api.author(:id => @article.author_id, :name => @article.author.name) unless @article.author.nil?
+  api.updater(:id => @article.updater_id, :name => @article.updater.name) unless @article.updater.nil?
+  api.title @article.title
+  api.summary @article.summary
+  api.content @article.content
+  api.is_pinned @article.is_pinned
+  api.version @article.version
+  api.comments_count @article.comments_count
+  api.rating @article.rating_average.to_f
+  api.rating_count @article.rated_count
+  api.array :tags do
+    @article.tag_list.each do |tag|
+      api.tag tag
+    end
+  end
+  api.created_on @article.created_at
+  api.updated_on @article.updated_at
+
+  api.array :attachments do
+    (@attachments || @article.attachments).each do |attachment|
+      render_api_attachment(attachment, api)
+    end
+  end if include_in_api_response?('attachments')
+
+  api.array :comments do
+    (@comments || @article.comments).each do |comment|
+      api.comment do
+        api.id comment.id
+        api.author(:id => comment.author_id, :name => comment.author.name) unless comment.author.nil?
+        api.comments comment.comments
+        api.created_on comment.created_on
+        api.updated_on comment.updated_on
+      end
+    end
+  end if include_in_api_response?('comments')
+
+  api.array :versions do
+    (@versions || @article.versions.order('version DESC')).each do |version|
+      api.version do
+        api.id version.id
+        api.number version.version
+        api.version_comments version.version_comments
+        api.author(:id => version.author_id, :name => version.author.name) unless version.author_id.nil? || version.author.nil?
+        api.updated_on version.updated_at
+      end
+    end
+  end if include_in_api_response?('versions')
+end
